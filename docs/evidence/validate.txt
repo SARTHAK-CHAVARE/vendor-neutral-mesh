@@ -1,0 +1,52 @@
+# scripts/validate.sh - executed 2026-11-22 12:47 UTC in the build sandbox (final state of the second pass)
+
+[INFO] ruff lint
+All checks passed!
+[ OK ] ruff lint
+[INFO] ruff format check
+25 files already formatted
+[ OK ] ruff format check
+[INFO] pytest (unit + integration)
+........................................................................ [ 71%]
+.............................                                            [100%]
+101 passed in 10.89s
+[ OK ] pytest (unit + integration)
+[INFO] shellcheck
+[ OK ] shellcheck
+[INFO] actionlint (CI workflow)
+[ OK ] actionlint (CI workflow)
+[INFO] docs: links, anchors and Mermaid diagrams
+Checked 6 Markdown files: 0 broken link(s)
+OK   ./PROJECT_DOCUMENTATION.md:145 flowchart-v2
+OK   ./PROJECT_DOCUMENTATION.md:211 flowchart-v2
+OK   ./PROJECT_DOCUMENTATION.md:277 er
+OK   ./PROJECT_DOCUMENTATION.md:427 sequence
+OK   ./PROJECT_DOCUMENTATION.md:456 flowchart-v2
+OK   ./PROJECT_DOCUMENTATION.md:482 stateDiagram
+OK   ./PROJECT_DOCUMENTATION.md:501 flowchart-v2
+OK   ./PROJECT_DOCUMENTATION.md:514 flowchart-v2
+OK   ./PROJECT_DOCUMENTATION.md:763 flowchart-v2
+negative control: broken diagram rejected as expected
+9 diagrams, 0 failures
+[ OK ] docs: links, anchors and Mermaid diagrams
+[INFO] hadolint
+[ OK ] hadolint
+[INFO] render k8s/overlays/plain
+[ OK ] render k8s/overlays/plain
+[INFO] render k8s/overlays/istio
+[ OK ] render k8s/overlays/istio
+[INFO] kubeconform (Kubernetes + Istio CRD schemas)
+Summary: 42 resources found in 4 files - Valid: 42, Invalid: 0, Errors: 0, Skipped: 0
+[ OK ] kubeconform (Kubernetes + Istio CRD schemas)
+[INFO] istioctl analyze (offline)
+
+✔ No validation issues found when analyzing:
+  - /home/claude/vendor-neutral-mesh/.build/rendered/istio.yaml
+  - istio/mesh/telemetry.yaml
+[ OK ] istioctl analyze (offline)
+[INFO] istioctl manifest generate (profile default)
+[ OK ] istioctl manifest generate (profile default)
+[INFO] istioctl manifest generate (profile ambient)
+[ OK ] istioctl manifest generate (profile ambient)
+
+[ OK ] All checks passed (0 skipped)

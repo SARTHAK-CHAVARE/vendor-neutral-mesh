@@ -1,0 +1,52 @@
+# Experiment: make the mesh itself misbehave, without touching app code.
+# Replaces the "backend" VirtualService from istio/app/traffic.yaml:
+#   - 50% of reads are delayed by 2 seconds
+#   - 10% of reads fail with HTTP 503 before reaching the backend
+# Apply:   kubectl apply -f istio/experiments/backend-fault-injection.yaml
+# Revert:  scripts/deploy.sh   (re-applies the normal routing)
+# Watch the effect in Grafana (Istio Service Dashboard) and Kiali.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: backend
+  namespace: mesh-demo
+spec:
+  hosts:
+    - backend
+  http:
+    - name: reads
+      match:
+        - method:
+            exact: GET
+      fault:
+        delay:
+          percentage:
+            value: 50
+          fixedDelay: 2s
+        abort:
+          percentage:
+            value: 10
+          httpStatus: 503
+      route:
+        - destination:
+            host: backend
+            subset: v1
+          weight: 100
+        - destination:
+            host: backend
+            subset: v2
+          weight: 0
+      timeout: 10s
+    - name: writes
+      route:
+        - destination:
+            host: backend
+            subset: v1
+          weight: 100
+        - destination:
+            host: backend
+            subset: v2
+          weight: 0
+      timeout: 10s
+      retries:
+        attempts: 0

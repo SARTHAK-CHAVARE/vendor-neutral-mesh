@@ -1,0 +1,14 @@
+# Template used by scripts/cluster-up.sh (placeholders are filled from .env).
+# One node keeps memory use low; add "- role: worker" entries for a multi-node cluster.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: __CLUSTER_NAME__
+nodes:
+  - role: control-plane
+    image: __NODE_IMAGE__
+    extraPortMappings:
+      # Istio ingress gateway NodePort 30080 -> http://localhost:__HOST_PORT__
+      - containerPort: 30080
+        hostPort: __HOST_PORT__
+        listenAddress: "127.0.0.1"
+        protocol: TCP

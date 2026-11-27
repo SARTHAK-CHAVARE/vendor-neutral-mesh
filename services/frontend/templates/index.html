@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesh Demo Store</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Mesh Demo Store</h1>
+    <p class="muted">Microservices on Kubernetes with an Istio service mesh</p>
+  </header>
+
+  <section class="served-by" aria-label="Which pods served this request">
+    <div><span class="label">Frontend pod</span><span class="value">{{ frontend_pod }}</span></div>
+    {% if catalogue %}
+    <div class="version-{{ catalogue.version }}">
+      <span class="label">Backend version</span><span class="value">Backend {{ catalogue.version }}</span>
+    </div>
+    <div><span class="label">Backend pod</span><span class="value">{{ catalogue.pod }}</span></div>
+    <div><span class="label">Data service pod</span><span class="value">{{ catalogue.database_pod }}</span></div>
+    {% endif %}
+  </section>
+
+  {% if error %}
+  <div class="alert error" role="alert">{{ error }}</div>
+  {% endif %}
+  {% if added %}
+  <div class="alert ok" role="status">Product added.</div>
+  {% endif %}
+
+  {% if catalogue %}
+  <section>
+    <h2>Products ({{ catalogue.count }})</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th class="num">Price</th></tr></thead>
+      <tbody>
+      {% for p in catalogue.products %}
+        <tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td class="num">{{ "%.2f"|format(p.price) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if catalogue.summary %}
+    <p class="summary">New in v2: average price {{ "%.2f"|format(catalogue.summary.average_price or 0) }},
+      range {{ "%.2f"|format(catalogue.summary.min_price or 0) }} to {{ "%.2f"|format(catalogue.summary.max_price or 0) }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Add a product</h2>
+    {% for message in form_errors %}
+    <div class="alert error" role="alert">{{ message }}</div>
+    {% endfor %}
+    <form method="post" action="{{ url_for('add_product') }}">
+      <label>Name <input name="name" maxlength="100" required value="{{ form_values.get('name', '') }}"></label>
+      <label>Price <input name="price" inputmode="decimal" required value="{{ form_values.get('price', '') }}"></label>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+</body>
+</html>

@@ -1,0 +1,80 @@
+# Free for public repositories on GitHub-hosted runners.
+# validate: lint, tests, image builds and config checks (no cluster needed)
+# e2e-mesh: real kind cluster + Istio + the app, then the mesh feature tests
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ISTIO_VERSION: "1.31.4"
+  KIND_VERSION: "v0.33.0"
+  KUBECONFORM_VERSION: "v0.8.0"
+  HADOLINT_VERSION: "v2.15.1"
+  ACTIONLINT_VERSION: "1.7.12"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+      - name: Install kubeconform, hadolint, actionlint and istioctl
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C "$HOME/bin" kubeconform
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "$HOME/bin" actionlint
+          curl -fsSL -o "$HOME/bin/hadolint" \
+            "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          chmod +x "$HOME/bin/hadolint"
+          mkdir -p .tools
+          curl -fsSL "https://github.com/istio/istio/releases/download/${ISTIO_VERSION}/istio-${ISTIO_VERSION}-linux-amd64.tar.gz" \
+            | tar -xz -C .tools
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Run all static checks and tests
+        run: scripts/validate.sh
+      - name: Build the images
+        run: scripts/build-images.sh
+
+  e2e-mesh:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install kind
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          chmod +x "$HOME/bin/kind"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Create cluster, install Istio, deploy the app, smoke test
+        env:
+          SKIP_ADDONS: "1"
+        run: scripts/up.sh
+      - name: Mesh feature tests (canary, mTLS, authorization, retries)
+        run: scripts/e2e-mesh-test.sh
+      - name: Load test baseline (k6)
+        run: |
+          curl -fsSL "https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz" | tar -xz
+          ./k6-v2.4.0-linux-amd64/k6 run -e BASE_URL=http://localhost:8080 -e RATE=20 -e DURATION=30s load-tests/baseline.js
+      - name: Show cluster state on failure
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide
+          kubectl -n mesh-demo describe pods | tail -n 100
+          kubectl -n istio-system logs deploy/istiod --tail=100

@@ -1,0 +1,3 @@
+# PVC persistence check on k3s (executed 2026-11-21T07:06Z)
+before deleting pod database-0: product_count=6
+after StatefulSet recreated database-0 on the same PersistentVolumeClaim: product_count=6

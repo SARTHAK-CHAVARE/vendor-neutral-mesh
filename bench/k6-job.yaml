@@ -1,0 +1,63 @@
+# Template filled in by bench/run-benchmark.sh (__NAMESPACE__, __K6_IMAGE__, ...).
+# The load generator stays OUTSIDE the mesh in every mode (sidecar injection and
+# ambient capture are both switched off for this pod), so only the
+# frontend -> backend -> database chain differs between runs.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-bench
+  namespace: __NAMESPACE__
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: k6-bench
+        istio.io/dataplane-mode: none
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 12345
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: k6
+          image: __K6_IMAGE__
+          imagePullPolicy: IfNotPresent
+          args: ["run", "--quiet", "--no-color", "/scripts/k6-bench.js"]
+          env:
+            - name: TARGET
+              value: http://frontend:8080/api/info
+            - name: RATE
+              value: "__RATE__"
+            - name: DURATION
+              value: "__DURATION__"
+            - name: WARMUP
+              value: "__WARMUP__"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: scripts
+          configMap:
+            name: k6-bench-script
+        - name: tmp
+          emptyDir: {}

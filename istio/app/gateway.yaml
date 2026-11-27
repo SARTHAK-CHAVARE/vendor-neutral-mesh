@@ -1,0 +1,35 @@
+# North-south traffic: the Istio ingress gateway replaces the AWS Application
+# Load Balancer from the original recipe. On kind it is reachable at
+# http://localhost:8080 (NodePort 30080 mapped by platform/kind/kind-config.yaml).
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: mesh-demo-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: frontend-ingress
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - mesh-demo-gateway
+  http:
+    - name: frontend
+      route:
+        - destination:
+            host: frontend
+            port:
+              number: 8080
+      timeout: 15s

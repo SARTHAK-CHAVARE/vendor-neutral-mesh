@@ -1,0 +1,32 @@
+# Docker Compose stack - executed 2026-11-22 12:37 UTC in the build sandbox
+# make compose-up (now with --wait and the smoke test's readiness wait), then extra checks
+
+ Container vendor-neutral-mesh-database-1 Healthy 
+ Container vendor-neutral-mesh-backend-1 Healthy 
+ Container vendor-neutral-mesh-frontend-1 Healthy 
+[INFO] Waiting up to 90s for http://localhost:8080/healthz
+[INFO] Smoke testing http://localhost:8080
+[ OK ] home page returns 200
+[ OK ] home page lists products
+[ OK ] /api/info reports a backend version
+[ OK ] stylesheet is served
+[ OK ] adding a product redirects (303)
+[ OK ] the new product appears on the page
+[ OK ] invalid price is rejected (400)
+[ OK ] security headers are set
+[ OK ] All smoke checks passed
+
+== new validation through frontend -> backend -> database (containers)
+POST name=sci&price=1e2 -> 400 (price must be a number such as 12 or 12.50 (digits and at most 2 decimals))
+POST name=under&price=1_000 -> 400 (price must be a number such as 12 or 12.50 (digits and at most 2 decimals))
+POST name=neg&price=-1 -> 400 (price must be greater than 0 and at most 1000000)
+POST name with TAB -> 400 (name must not contain control characters)
+POST name with 0x01 -> 400
+== persistence across a database container restart
+product_count before=6 after=6
+== hardening
+frontend: uid=10001 read-only-root
+backend: uid=10001 read-only-root
+database: uid=10001 read-only-root
+== v2 profile
+v2 version: v2 summary: {'average_price': 3263.25, 'count': 6, 'max_price': 12999.0, 'min_price': 12.5}

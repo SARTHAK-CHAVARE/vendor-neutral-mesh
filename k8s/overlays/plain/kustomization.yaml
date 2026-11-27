@@ -1,0 +1,17 @@
+# The same app with no service mesh: plain Kubernetes networking.
+# Used to test the app on any cluster and as the "no mesh" baseline in bench/.
+# backend-v2 is scaled to 0 because, without a mesh, Kubernetes cannot split
+# traffic by percentage (it would follow the pod-count ratio).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mesh-demo
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: Deployment
+      name: backend-v2
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 0

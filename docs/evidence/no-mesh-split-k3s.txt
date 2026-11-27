@@ -1,0 +1,7 @@
+# Without a mesh: backend-v1=2 pods, backend-v2=1 pod behind one Service (executed 2026-11-21T07:24Z on k3s)
+
+Requests: 300 to http://localhost:18080/api/info
+  backend v1 :  217  (72.3%)
+  backend v2 :   83  (27.7%)
+  other      :    0
+  errors     :    0  (0.0%)

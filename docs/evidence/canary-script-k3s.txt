@@ -1,0 +1,14 @@
+$ scripts/canary.sh 10
+[ OK ] Backend traffic is now v1=90% v2=10%
+reads: v1=90% v2=10%
+writes: v1=90% v2=10%
+$ scripts/canary.sh status
+reads: v1=90% v2=10%
+writes: v1=90% v2=10%
+$ scripts/canary.sh 150   (invalid)
+[FAIL] Weight must be a whole number from 0 to 100
+exit=1
+$ scripts/canary.sh rollback
+[ OK ] Backend traffic is now v1=100% v2=0%
+reads: v1=100% v2=0%
+writes: v1=100% v2=0%

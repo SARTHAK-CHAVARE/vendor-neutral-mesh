@@ -1,0 +1,14 @@
+deployment "backend-v1" successfully rolled out
+deployment "frontend" successfully rolled out
+partitioned roll out complete: 1 new pods have been updated...
+[INFO] [none] running k6 at 50 req/s for 60s (+15s warm-up)
+job.batch/k6-bench condition met
+[ OK ] [none] {"target_rps":50,"duration":"60s","requests":3001,"error_rate":0,"latency_ms":{"avg":6.224354373875384,"p50":5.968697,"p90":7.287111,"p95":8.091356,"p99":11.015766,"max":22.537175}}
+| Mode | Requests | Errors | p50 ms | p90 ms | p99 ms | App CPU (m) | Mesh CPU (m) | Mesh memory (MiB) |
+|---|---|---|---|---|---|---|---|---|
+| none | 3001 | 0.00% | 5.97 | 7.29 | 11.02 | 331 | 0 | 0 |
+
+Target rate 50 req/s. Latency is measured by k6 inside the cluster, client outside the mesh. CPU/memory are averages of `kubectl top` samples taken during the run (mesh = istio-proxy sidecars, or ztunnel for ambient).
+
+Chart: /home/claude/vendor-neutral-mesh/results/bench-20261121-071925/latency.png
+[ OK ] Results in /home/claude/vendor-neutral-mesh/results/bench-20261121-071925

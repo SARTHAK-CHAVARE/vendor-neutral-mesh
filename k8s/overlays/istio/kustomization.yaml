@@ -1,0 +1,17 @@
+# Main target: the app inside the Istio mesh, with ingress, canary routing,
+# retries, circuit breaking, mTLS and authorization policies.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mesh-demo
+resources:
+  - ../../base
+  - ../../../istio/app
+patches:
+  # Ask Istio to inject an Envoy sidecar into every pod in the namespace.
+  - target:
+      kind: Namespace
+      name: mesh-demo
+    patch: |-
+      - op: add
+        path: /metadata/labels/istio-injection
+        value: enabled

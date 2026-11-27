@@ -1,0 +1,65 @@
+# Istio installation settings, used by scripts/install-istio.sh:
+#   istioctl install -y -f istio/install/istio-config.yaml
+# For the ambient-mode benchmark the script adds:   --set profile=ambient
+# On k3s it adds:                                  --set values.global.platform=k3s
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: mesh-demo
+spec:
+  profile: default
+  meshConfig:
+    # Only let workloads call services Istio knows about (the original recipe
+    # used App Mesh's ALLOW_ALL egress filter).
+    outboundTrafficPolicy:
+      mode: REGISTRY_ONLY
+    defaultConfig:
+      # Start the app container only after its Envoy sidecar is ready, so the
+      # first outbound calls do not fail during pod start-up.
+      holdApplicationUntilProxyStarts: true
+    extensionProviders:
+      # Tracing backend: Jaeger from samples/addons (OTLP gRPC on port 4317).
+      - name: jaeger
+        opentelemetry:
+          service: jaeger-collector.istio-system.svc.cluster.local
+          port: 4317
+  components:
+    pilot:
+      k8s:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+    ingressGateways:
+      - name: istio-ingressgateway
+        enabled: true
+        k8s:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          service:
+            # NodePort 30080 is mapped to localhost:8080 by the kind config.
+            type: NodePort
+            ports:
+              - name: status-port
+                port: 15021
+                targetPort: 15021
+              - name: http2
+                port: 80
+                targetPort: 8080
+                nodePort: 30080
+              - name: https
+                port: 443
+                targetPort: 8443
+  values:
+    global:
+      proxy:
+        # Small sidecar requests so the whole demo fits on an 8 GB laptop.
+        resources:
+          requests:
+            cpu: 20m
+            memory: 48Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi

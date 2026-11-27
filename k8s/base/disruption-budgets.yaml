@@ -1,0 +1,21 @@
+# Keep at least one pod of each stateless tier running during node drains and upgrades.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: frontend
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: frontend
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: backend-v1
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: backend
+      version: v1

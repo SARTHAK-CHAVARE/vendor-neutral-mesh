@@ -1,0 +1,17 @@
+# Mesh-wide telemetry, applied to istio-system by scripts/install-istio.sh.
+# - Send every trace to Jaeger (100% sampling is fine for a demo; production
+#   systems usually sample 1-10%).
+# - Write Envoy access logs to each sidecar's stdout (kubectl logs ... -c istio-proxy).
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+    - providers:
+        - name: jaeger
+      randomSamplingPercentage: 100.0
+  accessLogging:
+    - providers:
+        - name: envoy

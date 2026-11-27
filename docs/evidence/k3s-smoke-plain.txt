@@ -1,0 +1,10 @@
+[INFO] Smoke testing http://localhost:18080
+[ OK ] home page returns 200
+[ OK ] home page lists products
+[ OK ] /api/info reports a backend version
+[ OK ] stylesheet is served
+[ OK ] adding a product redirects (303)
+[ OK ] the new product appears on the page
+[ OK ] invalid price is rejected (400)
+[ OK ] security headers are set
+[ OK ] All smoke checks passed

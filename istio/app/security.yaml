@@ -1,0 +1,75 @@
+# Zero-trust security for the mesh-demo namespace.
+# 1. Every connection between pods must use mutual TLS (no plain-text traffic).
+# 2. Nothing is allowed unless a rule below allows it.
+# 3. Each tier may only be called by the tier in front of it.
+# Identities come from the ServiceAccounts in k8s/base/serviceaccounts.yaml.
+# If you deploy to a namespace other than "mesh-demo", update the principals below.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+spec: {}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: frontend-allow-ingress
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
+      to:
+        - operation:
+            methods: ["GET", "HEAD", "POST"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: backend-allow-frontend
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/mesh-demo/sa/frontend
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+            paths: ["/api/*"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: database-allow-backend
+spec:
+  selector:
+    matchLabels:
+      app: database
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/mesh-demo/sa/backend
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+            paths: ["/products", "/products/*", "/query"]

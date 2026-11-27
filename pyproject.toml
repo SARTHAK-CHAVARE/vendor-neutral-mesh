@@ -1,0 +1,17 @@
+[tool.pytest.ini_options]
+addopts = "-q --import-mode=importlib"
+testpaths = ["tests/unit", "tests/integration"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".venv", ".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "S311"]  # asserts are fine in tests; random is only used for demo failure injection
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"services/*/gunicorn.conf.py" = ["S104", "S108"]  # 0.0.0.0 bind is needed in a container; /dev/shm is gunicorn's documented heartbeat dir

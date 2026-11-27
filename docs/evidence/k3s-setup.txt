@@ -1,0 +1,9 @@
+deployment "metrics-server" successfully rolled out
+[WARN] Use 'export KUBECONFIG=/etc/rancher/k3s/k3s.yaml' in your shell before running kubectl yourself.
+NAME   STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION            CONTAINER-RUNTIME
+vm     Ready    control-plane   30m   v1.36.6+k3s1   192.0.2.2     <none>        Ubuntu 24.04.5 LTS   6.18.44-fc-v726 (amd64)   containerd://2.3.7-k3s1.36
+[ OK ] Cluster is ready
+docker.io/mesh demo/database:1.0.0      	saved	
+application/vnd.oci.image.index.v1+json sha256:0367c1fa4e0a8f39380891e0dd5c8964cbeaba585febd10c531f9d67ca27a72a
+Importing	elapsed: 2.1 s	total:   0.0 B	(0.0 B/s)	
+[ OK ] Images are available to the cluster

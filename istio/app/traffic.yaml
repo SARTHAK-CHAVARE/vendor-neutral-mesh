@@ -1,0 +1,87 @@
+# East-west traffic rules. Mapping from the original AWS App Mesh objects:
+#   VirtualNode (per version)  -> Deployment + DestinationRule subset
+#   VirtualRouter + Route      -> VirtualService "backend"
+#   VirtualService             -> the Kubernetes Service name ("backend")
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: backend
+spec:
+  host: backend
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 100
+    # Circuit breaking: a pod that returns 5 errors in a row is taken out of
+    # rotation for 30s instead of receiving more traffic.
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 10s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 50
+  subsets:
+    - name: v1
+      labels:
+        version: v1
+    - name: v2
+      labels:
+        version: v2
+---
+# Canary weights live here. scripts/canary.sh changes them on the live cluster;
+# re-running scripts/deploy.sh resets them to 100/0.
+# Reads (GET) are retried; writes (POST) are not, because a retried POST could
+# create the same product twice.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: backend
+spec:
+  hosts:
+    - backend
+  http:
+    - name: reads
+      match:
+        - method:
+            exact: GET
+      route:
+        - destination:
+            host: backend
+            subset: v1
+          weight: 100
+        - destination:
+            host: backend
+            subset: v2
+          weight: 0
+      timeout: 10s
+      retries:
+        attempts: 3
+        perTryTimeout: 3s
+        retryOn: 5xx,gateway-error,connect-failure,reset
+    - name: writes
+      route:
+        - destination:
+            host: backend
+            subset: v1
+          weight: 100
+        - destination:
+            host: backend
+            subset: v2
+          weight: 0
+      timeout: 10s
+      retries:
+        attempts: 0
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: database
+spec:
+  host: database
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 50
+      http:
+        http1MaxPendingRequests: 50

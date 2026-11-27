@@ -1,0 +1,6 @@
+
+Requests: 40 to http://localhost:18080/api/info
+  backend v1 :   40  (100.0%)
+  backend v2 :    0  (0.0%)
+  other      :    0
+  errors     :    0  (0.0%)

@@ -1,0 +1,33 @@
+# Kubernetes re-check - executed 2026-11-22 12:41 UTC on k3s v1.36.6+k3s1 (build sandbox)
+# New images imported with CLUSTER_TYPE=k3s scripts/load-images.sh, MESH=none scripts/deploy.sh, pods restarted
+
+pod/frontend-6f6f5c9999-wpjmf   1/1     Running       0             10s
+pod/frontend-78599b7748-k5gfq   1/1     Terminating   1 (50s ago)   29h
+
+NAME                                             REFERENCE               TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-v1   Deployment/backend-v1   cpu: <unknown>/60%   2         6         2          29h
+horizontalpodautoscaler.autoscaling/frontend     Deployment/frontend     cpu: 36%/60%         2         5         2          29h
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-database-0   Bound    pvc-b0c4838e-e348-4a64-a7cf-50e518188f51   1Gi        RWO            local-path     <unset>                 29h
+
+== smoke test (k3s, plain overlay, via port-forward)
+[INFO] Waiting up to 90s for http://localhost:18080/healthz
+[INFO] Smoke testing http://localhost:18080
+[ OK ] home page returns 200
+[ OK ] home page lists products
+[ OK ] /api/info reports a backend version
+[ OK ] stylesheet is served
+[ OK ] adding a product redirects (303)
+[ OK ] the new product appears on the page
+[ OK ] invalid price is rejected (400)
+[ OK ] security headers are set
+[ OK ] All smoke checks passed
+== new validation on Kubernetes
+POST name=sci&price=1e2 -> 400
+POST name=ok&price=12.50 -> 303
+GET /products?limit=abc -> 400 limit must be an integer between 1 and 200
+GET /products?limit=10 -> 200 8
+POST NUL name -> 400 ['name must not contain control characters']
+== persistence: delete pod database-0
+product_count before=8 after=8

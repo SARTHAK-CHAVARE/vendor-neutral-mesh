@@ -1,0 +1,16 @@
+poddisruptionbudget.policy/backend-v1 created
+poddisruptionbudget.policy/frontend created
+horizontalpodautoscaler.autoscaling/backend-v1 created
+horizontalpodautoscaler.autoscaling/frontend created
+[INFO] Waiting for the workloads to become ready
+Waiting for deployment "backend-v1" rollout to finish: 0 of 1 updated replicas are available...
+deployment "backend-v1" successfully rolled out
+deployment "frontend" successfully rolled out
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+[ OK ] App is deployed without a mesh. Open it with:
+    kubectl -n mesh-demo port-forward svc/frontend 8080:8080   # then http://localhost:8080
+NAME                          READY   STATUS    RESTARTS   AGE   IP           NODE   NOMINATED NODE   READINESS GATES
+backend-v1-5c58d4454b-8h6p6   1/1     Running   0          14s   10.42.0.37   vm     <none>           <none>
+database-0                    1/1     Running   0          14s   10.42.0.40   vm     <none>           <none>
+frontend-78599b7748-k5gfq     1/1     Running   0          14s   10.42.0.38   vm     <none>           <none>

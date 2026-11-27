@@ -1,0 +1,62 @@
+# Local development stack: the three services without Kubernetes or a mesh.
+#   docker compose up --build        -> http://localhost:8080
+#   docker compose --profile v2 up   -> also starts backend v2 on http://localhost:8082
+# Kubernetes + Istio is the real target; this file is for fast feedback while coding.
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  database:
+    <<: *hardening
+    build: ./services/database
+    image: ${IMAGE_PREFIX:-mesh-demo}/database:${IMAGE_TAG:-1.0.0}
+    environment:
+      POD_NAME: database-compose
+    volumes:
+      - catalog-data:/data
+
+  backend:
+    <<: *hardening
+    build: ./services/backend
+    image: ${IMAGE_PREFIX:-mesh-demo}/backend:${IMAGE_TAG:-1.0.0}
+    environment:
+      DATABASE_URL: http://database:8080
+      VERSION: v1
+      POD_NAME: backend-v1-compose
+    depends_on:
+      database:
+        condition: service_healthy
+
+  backend-v2:
+    <<: *hardening
+    profiles: [v2]
+    image: ${IMAGE_PREFIX:-mesh-demo}/backend:${IMAGE_TAG:-1.0.0}
+    environment:
+      DATABASE_URL: http://database:8080
+      VERSION: v2
+      POD_NAME: backend-v2-compose
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    <<: *hardening
+    build: ./services/frontend
+    image: ${IMAGE_PREFIX:-mesh-demo}/frontend:${IMAGE_TAG:-1.0.0}
+    environment:
+      BACKEND_URL: http://backend:8080
+      POD_NAME: frontend-compose
+    ports:
+      - "127.0.0.1:${COMPOSE_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  catalog-data:

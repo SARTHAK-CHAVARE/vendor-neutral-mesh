@@ -1,0 +1,17 @@
+# bench/run-benchmark.sh - executed 2026-11-22 12:41 UTC on k3s v1.36.6+k3s1 (build sandbox)
+# MODES=none REPEATS=2 RATE=50 DURATION=30s WARMUP=10s K6_IMAGE=local/k6:2.4.0
+
+[INFO] [none] deploying the app into namespace bench-none
+deployment "backend-v1" successfully rolled out
+deployment "frontend" successfully rolled out
+partitioned roll out complete: 1 new pods have been updated...
+[INFO] [none] run 1/2: k6 at 50 req/s for 30s (+10s warm-up)
+[ OK ] [none] run 1: {"target_rps":50,"duration":"30s","requests":1501,"error_rate":0,"latency_ms":{"avg":8.856837946702191,"p50":8.403524,"p90":11.06476,"p95":12.410504,"p99":18.184713,"max":49.396034}}
+[INFO] [none] run 2/2: k6 at 50 req/s for 30s (+10s warm-up)
+[ OK ] [none] run 2: {"target_rps":50,"duration":"30s","requests":1500,"error_rate":0,"latency_ms":{"avg":8.139080405333349,"p50":7.781396,"p90":9.814018500000001,"p95":11.504652499999999,"p99":16.226219739999998,"max":27
+| Mode | Runs | Requests | Errors | p50 ms | p90 ms | p99 ms | p99 range ms | App CPU (m) | Mesh CPU (m) | Mesh memory (MiB) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | 2 | 3001 | 0.00% | 8.09 | 10.44 | 17.21 | 16.23-18.18 | 338 | 0 | 0 |
+Target rate 50 req/s. Latency is measured by k6 inside the cluster, client outside the mesh; each latency value is the median across runs, and percentages compare with `none`. Errors are pooled over all runs. CPU/memory are averages of `kubectl top` samples taken during the runs (mesh = istio-proxy sidecars, or ztunnel for ambient).
+Chart: /home/claude/vendor-neutral-mesh/results/bench-20261122-123905/latency.png
+[ OK ] Results in /home/claude/vendor-neutral-mesh/results/bench-20261122-123905

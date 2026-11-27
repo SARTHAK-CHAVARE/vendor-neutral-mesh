@@ -1,0 +1,6 @@
+-r services/frontend/requirements.txt
+-r services/backend/requirements.txt
+-r services/database/requirements.txt
+pytest==9.2.0
+responses==0.26.3
+ruff==0.17.6
